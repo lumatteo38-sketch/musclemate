@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MuscleMate - Trouve ton partenaire d'entraînement</title>
+<style>
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background-color: #111;
+        color: #eee;
+    }
+
+    header {
+        background-color: #000;
+        padding: 15px 40px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 2px solid #b30000;
+    }
+
+    header h1 {
+        color: #b30000;
+        margin: 0;
+    }
+
+    nav a {
+        margin-left: 20px;
+        text-decoration: none;
+        color: #eee;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+    nav a:hover {
+        color: #b30000;
+    }
+
+    section {
+        display: none;
+        padding: 40px;
+    }
+
+    .active { display: block }
+
+    .search-container select,
+    .search-container input {
+        width: 250px;
+        margin: 10px;
+        padding: 10px;
+        border-radius: 5px;
+        border: none;
+        background-color: #222;
+        color: #eee;
+    }
+
+    .search-container button {
+        padding: 12px 25px;
+        background-color: #b30000;
+        border: none;
+        border-radius: 5px;
+        color: #eee;
+        cursor: pointer;
+        font-weight: bold;
+    }
+
+    .search-container button:hover {
+        background-color: #d10000;
+    }
+
+    /* PROFILS */
+    .results-container {
+        margin-top: 30px;
+        display: flex;
+        gap: 20px;
+    }
+
+    .profiles-list {
+        width: 40%;
+        background: #181818;
+        border: 2px solid #b30000;
+        border-radius: 10px;
+        padding: 15px;
+    }
+
+    .profiles-list h3 {
+        margin-top: 0;
+    }
+
+    .profile-card {
+        background: #222;
+        padding: 10px;
+        border-radius: 8px;
+        margin-bottom: 12px;
+        cursor: pointer;
+    }
+
+    .profile-card:hover {
+        background: #333;
+    }
+
+    .profile-details {
+        width: 55%;
+        background: #1c1c1c;
+        border: 2px solid #b30000;
+        border-radius: 10px;
+        padding: 20px;
+    }
+
+    .profile-details img {
+        width: 140px;
+        height: 140px;
+        border-radius: 10px;
+        object-fit: cover;
+        border: 2px solid #b30000;
+    }
+
+    /* MESSAGERIE */
+    .messagerie-container {
+        display: flex;
+        height: 70vh;
+        border: 2px solid #b30000;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    .conversation-list {
+        width: 30%;
+        background-color: #181818;
+        border-right: 2px solid #b30000;
+        overflow-y: auto;
+    }
+
+    .conversation-item {
+        padding: 15px;
+        border-bottom: 1px solid #333;
+        cursor: pointer;
+    }
+
+    .conversation-item:hover {
+        background-color: #222;
+    }
+
+    .chat-window {
+        width: 70%;
+        display: flex;
+        flex-direction: column;
+        background-color: #1c1c1c;
+    }
+
+    .messages {
+        flex: 1;
+        padding: 20px;
+        overflow-y: auto;
+    }
+
+    .message {
+        margin-bottom: 15px;
+        max-width: 70%;
+        padding: 10px 15px;
+        border-radius: 10px;
+        line-height: 130%;
+    }
+
+    .sent {
+        background-color: #b30000;
+        align-self: flex-end;
+    }
+
+    .received {
+        background-color: #444;
+        align-self: flex-start;
+    }
+
+    .input-zone {
+        padding: 10px;
+        display: flex;
+        border-top: 2px solid #b30000;
+    }
+
+    .input-zone input {
+        flex: 1;
+        padding: 10px;
+        border: none;
+        border-radius: 5px;
+        background-color: #222;
+        color: #eee;
+        margin-right: 10px;
+    }
+
+    .input-zone button {
+        padding: 10px 20px;
+        background-color: #b30000;
+        border: none;
+        border-radius: 5px;
+        color: #eee;
+        cursor: pointer;
+    }
+</style>
+
+<script>
+function showSection(id) {
+    document.querySelectorAll("section").forEach(sec => sec.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+}
+
+/* MOCK PROFILS */
+const partenaires = [
+    { id:1, name:"Kevin", programme:"PPL", niveau:"Intermédiaire", ville:"Paris", salle:"BasicFit", annee:3, img:"https://i.imgur.com/0y8Ftya.jpeg", desc:"Objectif prise de masse, dispo 4 fois/semaine." },
+    { id:2, name:"Sarah", programme:"Full Body", niveau:"Débutante", ville:"Lyon", salle:"Fitness Park", annee:1, img:"https://i.imgur.com/HyN6G0r.jpeg", desc:"Je cherche quelqu'un pour progresser et rester motivée!" },
+    { id:3, name:"Marc", programme:"Upper/Lower", niveau:"Avancé", ville:"Lille", salle:"BasicFit", annee:5, img:"https://i.imgur.com/SvQv5la.jpeg", desc:"Powerbuilding, push lourd. Dispo soir." }
+];
+
+const coachs = [
+    { id:10, name:"Coach Lisa", spec:"Bodybuilding", ville:"Paris", salle:"Neoness", img:"https://i.imgur.com/8Km9tLL.jpeg", desc:"Coach diplômée, spé renfo & nutrition." },
+    { id:11, name:"Coach Max", spec:"Crossfit", ville:"Marseille", salle:"Crossfit Dock", img:"https://i.imgur.com/Qq7oN7D.jpeg", desc:"Prépa physique & haltéro." },
+    { id:12, name:"Coach Theo", spec:"Powerlifting", ville:"Toulouse", salle:"Fitness Park", img:"https://i.imgur.com/BX8hK3K.jpeg", desc:"Squat/bench/dead, programmation perso." }
+];
+
+function displayPartner(id) {
+    const p = partenaires.find(el=>el.id===id);
+    document.getElementById("profile-details").innerHTML = `
+        <h3>${p.name}</h3>
+        <img src="${p.img}">
+        <p><b>Niveau :</b> ${p.niveau}</p>
+        <p><b>Programme :</b> ${p.programme}</p>
+        <p><b>Années d'entraînement :</b> ${p.annee}</p>
+        <p><b>Ville :</b> ${p.ville} (${p.salle})</p>
+        <p>${p.desc}</p>
+        <button style="margin-top:10px;">Contacter</button>
+    `;
+}
+
+function displayCoach(id) {
+    const c = coachs.find(el=>el.id===id);
+    document.getElementById("profile-details-coach").innerHTML = `
+        <h3>${c.name}</h3>
+        <img src="${c.img}">
+        <p><b>Spécialité :</b> ${c.spec}</p>
+        <p><b>Ville :</b> ${c.ville} (${c.salle})</p>
+        <p>${c.desc}</p>
+        <button style="margin-top:10px;">Contacter</button>
+    `;
+}
+</script>
+</head>
+
+<body>
+<header>
+    <h1>MuscleMate</h1>
+    <nav>
+        <a onclick="showSection('home')">Accueil</a>
+        <a onclick="showSection('partenaire')">Partenaire</a>
+        <a onclick="showSection('coach')">Coach</a>
+        <a onclick="showSection('messagerie')">Messagerie</a>
+    </nav>
+</header>
+
+<section id="home" class="active">
+    <h2>Bienvenue sur MuscleMate</h2>
+    <p>Trouve un partenaire d'entraînement ou un coach près de chez toi 🔥</p>
+</section>
+
+<section id="partenaire">
+    <h2>Recherche de partenaire</h2>
+    <div class="search-container">
+        <select><option>Niveau recherché</option><option>Égal</option><option>Supérieur</option></select>
+        <input type="number" placeholder="Années d'entraînement">
+        <select><option>Programme</option><option>PPL</option><option>Full Body</option><option>Upper/Lower</option><option>Bro Split</option></select>
+        <input type="text" placeholder="Ville">
+        <button>Rechercher</button>
+    </div>
+
+    <div class="results-container">
+        <div class="profiles-list">
+            <h3>Résultats :</h3>
+            ${partenairesHtml()}
+        </div>
+        <div class="profile-details" id="profile-details">
+            <p>Sélectionne un profil pour voir les détails 👈</p>
+        </div>
+    </div>
+</section>
+
+<section id="coach">
+    <h2>Recherche de coach</h2>
+    <div class="search-container">
+        <select><option>Spécialité coach</option><option>Bodybuilding</option><option>Crossfit</option><option>Cardio</option><option>Powerlifting</option></select>
+        <input type="text" placeholder="Ville">
+        <button>Rechercher</button>
+    </div>
+
+    <div class="results-container">
+        <div class="profiles-list">
+            <h3>Coachs :</h3>
+            ${coachsHtml()}
+        </div>
+        <div class="profile-details" id="profile-details-coach">
+            <p>Sélectionne un coach pour voir les détails 👈</p>
+        </div>
+    </div>
+</section>
+
+<section id="messagerie">
+    <h2>Messagerie</h2>
+    <div class="messagerie-container">
+        <div class="conversation-list">
+            <div class="conversation-item">Coach Marc (Salle BasicFit)</div>
+            <div class="conversation-item">Kevin - PPL</div>
+            <div class="conversation-item">Sarah - Cardio</div>
+        </div>
+        <div class="chat-window">
+            <div class="messages">
+                <div class="message received">Salut, dispo mercredi ?</div>
+                <div class="message sent">Yes, 18h à BasicFit !</div>
+            </div>
+            <div class="input-zone">
+                <input type="text" placeholder="Écrire un message...">
+                <button>Envoyer</button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+function partenairesHtml() {
+    return partenaires.map(p=>`
+        <div class="profile-card" onclick="displayPartner(${p.id})">
+            <b>${p.name}</b> — ${p.programme} — ${p.ville}
+        </div>
+    `).join("");
+}
+function coachsHtml() {
+    return coachs.map(c=>`
+        <div class="profile-card" onclick="displayCoach(${c.id})">
+            <b>${c.name}</b> — ${c.spec} — ${c.ville}
+        </div>
+    `).join("");
+}
+document.querySelector(".profiles-list").innerHTML = "<h3>Résultats :</h3>" + partenairesHtml();
+</script>
+
+</body>
+</html>
